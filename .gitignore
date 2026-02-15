@@ -17,5 +17,5 @@ venv/
 *.log
 
 # Workspace
-workspace/*
+ai_dev_agent/workspace/.gitkeep
 !workspace/.gitkeep
