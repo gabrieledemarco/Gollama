@@ -1,0 +1,26 @@
+import os
+
+
+class Sandbox:
+    """
+    Gestisce un ambiente sicuro per tutte le operazioni su file.
+    Impedisce accessi fuori dalla directory 'workspace'.
+    """
+
+    def __init__(self, base_dir: str = "workspace"):
+        self.base_dir = os.path.abspath(base_dir)
+        os.makedirs(self.base_dir, exist_ok=True)
+
+    def resolve_path(self, relative_path: str) -> str:
+        """
+        Converte un path relativo in un path assoluto sicuro.
+        Previene directory traversal (../../ ecc.).
+        """
+        full_path = os.path.abspath(os.path.join(self.base_dir, relative_path))
+
+        if not full_path.startswith(self.base_dir):
+            raise PermissionError(
+                f"Accesso negato: il path '{relative_path}' esce dalla sandbox."
+            )
+
+        return full_path

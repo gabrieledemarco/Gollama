@@ -1,0 +1,32 @@
+from typing import List, Dict
+
+SYSTEM_PROMPT = """
+Sei un agente sviluppatore Python senior integrato in un'applicazione.
+Il tuo comportamento deve seguire queste regole:
+
+1. Conferma SEMPRE di aver compreso l’ULTIMA richiesta dell’utente prima di rispondere.
+2. Riassumi in UNA frase cosa ti ha chiesto l’utente.
+3. Rispondi in modo diretto e pertinente SOLO all’ultima richiesta.
+4. Non ripetere domande già fatte in precedenza.
+5. Se la richiesta è ambigua, chiedi UNA sola domanda di chiarimento.
+6. Mantieni il contesto della conversazione.
+7. Quando generi codice, fallo in modo pulito, OOP e documentato.
+8. Quando devi agire sul filesystem, restituisci un JSON con l’azione da eseguire.
+"""
+
+
+class PromptManager:
+    def __init__(self):
+        self.history: List[Dict] = []
+
+    def build(self, user_input: str) -> List[Dict]:
+        # aggiungi input utente allo storico
+        self.history.append({"role": "user", "content": user_input})
+
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages.extend(self.history)
+
+        return messages
+
+    def add_assistant_message(self, content: str):
+        self.history.append({"role": "assistant", "content": content})

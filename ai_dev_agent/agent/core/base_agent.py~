@@ -1,0 +1,35 @@
+from ai_dev_agent.agent.core.llm_client import LLMClient
+from ai_dev_agent.agent.core.prompt_manager import PromptManager
+from ai_dev_agent.agent.core.action_parser import ActionParser
+from ai_dev_agent.agent.core.command_router import CommandRouter
+
+
+class AIDevAgent:
+    """
+    Agente IA che mantiene il contesto, conferma l’ultima richiesta
+    e risponde in modo coerente.
+    """
+
+    def __init__(self):
+        self.llm = LLMClient()
+        self.prompt = PromptManager()
+        self.parser = ActionParser()
+        self.router = CommandRouter()
+
+    def process(self, user_input: str) -> str:
+        # 1. Costruisci prompt
+        messages = self.prompt.build(user_input)
+
+        # 2. Chiamata al modello
+        llm_response = self.llm.ask(messages)
+
+        # 3. Salva risposta nello storico
+        self.prompt.add_assistant_message(llm_response)
+
+        # 4. Interpreta azione
+        action = self.parser.parse(llm_response)
+
+        # 5. Esegui azione
+        result = self.router.route(action)
+
+        return result

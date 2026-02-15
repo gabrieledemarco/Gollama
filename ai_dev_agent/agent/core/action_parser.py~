@@ -1,0 +1,46 @@
+import json
+from ai_dev_agent.agent.models.actions import (
+    MessageAction,
+    CreateFileAction,
+    UpdateFileAction,
+    CreateFolderAction
+)
+
+
+class ActionParser:
+    """
+    Converte la risposta dell'LLM in un'azione Python strutturata.
+    """
+
+    def parse(self, llm_response: str):
+        try:
+            data = json.loads(llm_response)
+        except json.JSONDecodeError:
+            # risposta normale
+            return MessageAction(content=llm_response)
+
+        action = data.get("action")
+
+        match action:
+            case "message":
+                return MessageAction(content=data.get("content", ""))
+
+            case "create_file":
+                return CreateFileAction(
+                    path=data.get("path"),
+                    content=data.get("content", "")
+                )
+
+            case "update_file":
+                return UpdateFileAction(
+                    path=data.get("path"),
+                    content=data.get("content", "")
+                )
+
+            case "create_folder":
+                return CreateFolderAction(
+                    path=data.get("path")
+                )
+
+            case _:
+                return MessageAction(content=f"Azione sconosciuta: {action}")

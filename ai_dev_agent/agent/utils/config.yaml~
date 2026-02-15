@@ -1,0 +1,9 @@
+llm:
+  provider: "ollama"
+  model: "llama3"        # oppure mistral, codellama, ecc.
+  host: "http://localhost:11434"
+  endpoint: "/api/generate"
+
+agent:
+  max_history: 10
+  ask_for_clarification: true
